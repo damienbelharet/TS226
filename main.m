@@ -1,17 +1,16 @@
 clear
 clc
 
-%% Choix des codes à simuler
+%% Choix des codes Ã  simuler
 % -------------------------------------------------------------------------
-% Mettre dans la liste les codes à simuler, ils seront lancés l'un après
+% Mettre dans la liste les codes Ã  simuler, ils seront lancÃ©s l'un aprÃ¨s
 % l'autre (pratique pour laisser tourner la nuit).
 % Codes possibles : 'non code', '(2,3)', '(5,7)', '(13,15)', '(133,171)',
-%                   '(1,5/7)', '(1,15/13)'
-codes_a_simuler = {'non code','(2,3)','(13,15)','(133,171)','(1,5/7)','(1,15/13)'};
-for iCode = 1:length(codes_a_simuler)
-nom_code = codes_a_simuler{iCode};      % nom du code simulé dans ce tour
+%                   '(1,5/7)', '(1,13/15)'
+codes_a_simuler = {'non code','(2,3)','(5,7)','(13,15)','(133,171)','(1,5/7)','(1,13/15)'};for iCode = 1:length(codes_a_simuler)
+nom_code = codes_a_simuler{iCode};      % nom du code simulÃ© dans ce tour
 
-%% Paramètres
+%% ParamÃ¨tres
 % -------------------------------------------------------------------------
 K = 1024; % Nombre de bits de message
 
@@ -21,18 +20,17 @@ switch nom_code                         % treillis correspondant au code choisi
     case '(5,7)',     trellis = poly2trellis(3, [5 7]);         % m = 2
     case '(13,15)',   trellis = poly2trellis(4, [13 15]);       % m = 3
     case '(133,171)', trellis = poly2trellis(7, [133 171]);     % m = 6
-    case '(1,5/7)',   trellis = poly2trellis(3, [7 5], 7);      % m = 2, récursif
-    case '(1,15/13)', trellis = poly2trellis(4, [13 15], 13);   % m = 3, récursif
-    otherwise, error('Code inconnu : %s', nom_code);
+    case '(1,5/7)',   trellis = poly2trellis(3, [7 5], 7);      % m = 2, rÃ©cursif
+    case '(1,13/15)', trellis = poly2trellis(4, [15 13], 15);   % m = 3, rÃ©cursif    otherwise, error('Code inconnu : %s', nom_code);
 end
 
-if isempty(trellis)                     % cas non codé
-    m  = 0;                             % pas de mémoire
+if isempty(trellis)                     % cas non codÃ©
+    m  = 0;                             % pas de mÃ©moire
     N  = K;                             % on envoie seulement les bits du message
 else
-    m  = log2(trellis.numStates);       % mémoire du code
+    m  = log2(trellis.numStates);       % mÃ©moire du code
     ns = log2(trellis.numOutputSymbols);% nombre de bits de sortie par section
-    N  = ns*(K + m);                    % nombre de bits codés, treillis fermé compris
+    N  = ns*(K + m);                    % nombre de bits codÃ©s, treillis fermÃ© compris
 end
 
 R = K/N; % Rendement de la communication
@@ -43,29 +41,29 @@ EbN0dB_min  = -2;  % Minimum de EbN0 (consigne du sujet)
 EbN0dB_max  = 10;  % Maximum de EbN0
 EbN0dB_step = 0.5; % Pas de EbN0
 
-nbrErreur  = 100;   % Nombre d'erreurs à observer avant de calculer un BER
-nbrBitMax  = 100e6; % Nombre de bits max à simuler
-TEBMin     = 3e-6;  % On s'arrête sous ce TEB (consigne du sujet)
+nbrErreur  = 100;   % Nombre d'erreurs Ã  observer avant de calculer un BER
+nbrBitMax  = 100e6; % Nombre de bits max Ã  simuler
+TEBMin     = 3e-6;  % On s'arrÃªte sous ce TEB (consigne du sujet)
 
-EbN0dB  = EbN0dB_min:EbN0dB_step:EbN0dB_max;     % Points de EbN0 en dB à simuler
-EbN0    = 10.^(EbN0dB/10);% Points de EbN0 à simuler
+EbN0dB  = EbN0dB_min:EbN0dB_step:EbN0dB_max;     % Points de EbN0 en dB Ã  simuler
+EbN0    = 10.^(EbN0dB/10);% Points de EbN0 Ã  simuler
 EsN0    = R*log2(M)*EbN0; % Points de EsN0
 sigmaz2 = 1./(2 * EsN0);  % Variance de bruit pour chaque EbN0
 
-%% Initialisation des vecteurs de résultats
+%% Initialisation des vecteurs de rÃ©sultats
 TEP = zeros(1,length(EbN0dB));
 TEB = zeros(1,length(EbN0dB));
-debitTX_tab = zeros(1,length(EbN0dB)); % Débit d'encodage pour chaque EbN0
-debitRX_tab = zeros(1,length(EbN0dB)); % Débit de décodage pour chaque EbN0
+debitTX_tab = zeros(1,length(EbN0dB)); % DÃ©bit d'encodage pour chaque EbN0
+debitRX_tab = zeros(1,length(EbN0dB)); % DÃ©bit de dÃ©codage pour chaque EbN0
 
-Pb_u = qfunc(sqrt(2*EbN0)); % Probabilité d'erreur non codée
+Pb_u = qfunc(sqrt(2*EbN0)); % ProbabilitÃ© d'erreur non codÃ©e
 Pe_u = 1-(1-Pb_u).^K;
 
-%% Préparation de l'affichage
+%% PrÃ©paration de l'affichage
 figure(iCode)
-semilogy(EbN0dB,Pb_u,'--', 'LineWidth',1.5,'DisplayName','Pb (BPSK théorique)');
+semilogy(EbN0dB,Pb_u,'--', 'LineWidth',1.5,'DisplayName','Pb (BPSK thÃ©orique)');
 hold all
-semilogy(EbN0dB,Pe_u,'--', 'LineWidth',1.5,'DisplayName','Pe (BPSK théorique)');
+semilogy(EbN0dB,Pe_u,'--', 'LineWidth',1.5,'DisplayName','Pe (BPSK thÃ©orique)');
 hTEB = semilogy(EbN0dB,TEB,'LineWidth',1.5,'XDataSource','EbN0dB', 'YDataSource','TEB', 'DisplayName','TEB Monte Carlo');
 hTEP = semilogy(EbN0dB,TEP,'LineWidth',1.5,'XDataSource','EbN0dB', 'YDataSource','TEP', 'DisplayName','TEP Monte Carlo');
 ylim([1e-6 1])
@@ -75,9 +73,9 @@ ylabel('TEB / TEP','Interpreter', 'latex', 'FontSize',14)
 title(['Code ' nom_code])              % nom du code dans le titre de la figure
 legend()
 
-%% Préparation de l'affichage en console
+%% PrÃ©paration de l'affichage en console
 
-fprintf('\nCode %s : K = %d, N = %d, R = %.4f\n', nom_code, K, N, R); % rappel du code simulé
+fprintf('\nCode %s : K = %d, N = %d, R = %.4f\n', nom_code, K, N, R); % rappel du code simulÃ©
 line       =  '|------------|---------------|------------|------------|----------|----------|------------------|-------------------|--------------|\n';
 msg_header =  '|  Eb/N0 dB  |    Bit nbr    |  Bit err   |  Pqt err   |   TEB    |   TEP    |     Debit Tx     |      Debit Rx     | Tps restant  |\n';
 msgFormat  =  '|   %7.2f  |   %9d   |  %9d |  %9d | %2.2e | %2.2e |  %10.2f MO/s |   %10.2f MO/s |   %8.2f s |\n';
@@ -86,7 +84,7 @@ fprintf(msg_header);
 fprintf(line      );
 
 
-%% Nom du fichier de résultats (un fichier par code, pour ne rien écraser)
+%% Nom du fichier de rÃ©sultats (un fichier par code, pour ne rien Ã©craser)
 nom_fichier = regexprep(nom_code, '[^0-9a-zA-Z]+', '_');      % '(133,171)' -> '_133_171_'
 nom_fichier = regexprep(nom_fichier, '^_|_$', '');           % -> '133_171'
 nom_fichier = ['res_' nom_fichier '.mat'];                   % -> 'res_133_171.mat'
@@ -95,7 +93,7 @@ nom_fichier = ['res_' nom_fichier '.mat'];                   % -> 'res_133_171.m
 for iSNR = 1:length(EbN0dB)
     reverseStr = ''; % Pour affichage en console stat_erreur
 
-    pqtNbr  = 0; % Nombre de paquets envoyés
+    pqtNbr  = 0; % Nombre de paquets envoyÃ©s
     bitErr  = 0; % Nombre de bits faux
     pqtErr  = 0; % Nombre de paquets faux
     T_rx = 0;
@@ -105,36 +103,36 @@ for iSNR = 1:length(EbN0dB)
         pqtNbr = pqtNbr + 1;
 
         %% Emetteur
-        tx_tic  = tic;                 % Mesure du débit d'encodage
-        u       = randi([0,1],K,1);    % Génération du message aléatoire
+        tx_tic  = tic;                 % Mesure du dÃ©bit d'encodage
+        u       = randi([0,1],K,1);    % GÃ©nÃ©ration du message alÃ©atoire
         if isempty(trellis)
             c   = u;                   % Pas de codage
         else
-            c   = cc_encode(u, trellis); % Encodage convolutif, treillis fermé
+            c   = cc_encode(u, trellis); % Encodage convolutif, treillis fermÃ©
         end
         x       = 1-2*c;               % Modulation BPSK (0 -> +1, 1 -> -1)
-        T_tx    = T_tx+toc(tx_tic);    % Mesure du débit d'encodage
+        T_tx    = T_tx+toc(tx_tic);    % Mesure du dÃ©bit d'encodage
         debitTX = pqtNbr*K/8/T_tx/1e6;
 
         %% Canal
-        z = sqrt(sigmaz2(iSNR)) * randn(size(x)); % Génération du bruit blanc gaussien
+        z = sqrt(sigmaz2(iSNR)) * randn(size(x)); % GÃ©nÃ©ration du bruit blanc gaussien
         y = x + z;                          % Ajout du bruit blanc gaussien
 
         %% Recepteur
-        rx_tic = tic;                  % Mesure du débit de décodage
-        Lc      = 2*y/sigmaz2(iSNR);   % Démodulation (retourne des LLRs)
+        rx_tic = tic;                  % Mesure du dÃ©bit de dÃ©codage
+        Lc      = 2*y/sigmaz2(iSNR);   % DÃ©modulation (retourne des LLRs)
         if isempty(trellis)
-            u_rec = double(Lc(1:K) < 0);       % Pas de code : décision bit par bit
+            u_rec = double(Lc(1:K) < 0);       % Pas de code : dÃ©cision bit par bit
         else
-            u_rec = viterbi_decode(Lc, trellis); % Décodage de Viterbi
+            u_rec = viterbi_decode(Lc, trellis); % DÃ©codage de Viterbi
         end
 
         BE      = sum(u(:) ~= u_rec(:)); % Nombre de bits faux sur cette trame
         bitErr  = bitErr + BE;
         pqtErr  = pqtErr + double(BE>0);
-        T_rx    = T_rx + toc(rx_tic);  % Mesure du débit de décodage
+        T_rx    = T_rx + toc(rx_tic);  % Mesure du dÃ©bit de dÃ©codage
         debitRX = pqtNbr*K/8/T_rx/1e6;
-        %% Affichage du résultat
+        %% Affichage du rÃ©sultat
         if mod(pqtNbr,100) == 1
             pct1 = bitErr/nbrErreur;
             pct2 = pqtNbr*K/nbrBitMax;
@@ -142,13 +140,13 @@ for iSNR = 1:length(EbN0dB)
 
             display_str = sprintf(msgFormat,...
                 EbN0dB(iSNR),               ... % EbN0 en dB
-                pqtNbr*K,                   ... % Nombre de bits envoyés
-                bitErr,                     ... % Nombre d'erreurs observées
-                pqtErr,                     ... % Nombre d'erreurs observées
+                pqtNbr*K,                   ... % Nombre de bits envoyÃ©s
+                bitErr,                     ... % Nombre d'erreurs observÃ©es
+                pqtErr,                     ... % Nombre d'erreurs observÃ©es
                 bitErr/(pqtNbr*K),          ... % TEB
                 pqtErr/pqtNbr,              ... % TEP
-                debitTX,                    ... % Débit d'encodage
-                debitRX,                    ... % Débit de décodage
+                debitTX,                    ... % DÃ©bit d'encodage
+                debitRX,                    ... % DÃ©bit de dÃ©codage
                 toc(general_tic)/pct*(1-pct)); % Temps restant
             lr = length(reverseStr);
             msg_sz =  fprintf([reverseStr, display_str]);
@@ -171,18 +169,18 @@ for iSNR = 1:length(EbN0dB)
 
     TEB(iSNR) = bitErr/(pqtNbr*K);
     TEP(iSNR) = pqtErr/pqtNbr;
-    debitTX_tab(iSNR) = debitTX;       % On garde le débit d'encodage de ce point
-    debitRX_tab(iSNR) = debitRX;       % On garde le débit de décodage de ce point
+    debitTX_tab(iSNR) = debitTX;       % On garde le dÃ©bit d'encodage de ce point
+    debitRX_tab(iSNR) = debitRX;       % On garde le dÃ©bit de dÃ©codage de ce point
     if isgraphics(hTEB)                % seulement si la figure est encore ouverte
         refreshdata(hTEB);
         refreshdata(hTEP);
         drawnow limitrate
     end
 
-    % Sauvegarde après chaque point : si Matlab plante ou si on arrête
-    % avec Ctrl+C, les points déjà simulés ne sont pas perdus.
+    % Sauvegarde aprÃ¨s chaque point : si Matlab plante ou si on arrÃªte
+    % avec Ctrl+C, les points dÃ©jÃ  simulÃ©s ne sont pas perdus.
     S = struct('nom_code', nom_code, 'R', R, 'K', K, 'N', N, 'm', m); % infos sur le code
-    S.EbN0dB      = EbN0dB(1:iSNR);      % points simulés jusqu'ici
+    S.EbN0dB      = EbN0dB(1:iSNR);      % points simulÃ©s jusqu'ici
     S.TEB         = TEB(1:iSNR);
     S.TEP         = TEP(1:iSNR);
     S.Pb_u        = Pb_u(1:iSNR);
@@ -198,6 +196,6 @@ for iSNR = 1:length(EbN0dB)
 end
 fprintf(line      );
 
-fprintf('Résultats sauvegardés dans %s\n', nom_fichier);
+fprintf('RÃ©sultats sauvegardÃ©s dans %s\n', nom_fichier);
 
 end % fin de la boucle sur les codes

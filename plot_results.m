@@ -8,8 +8,8 @@ close all
 clear
 
 %% Choix des résultats à tracer
-fichiers   = {'res_2_3.mat', 'res_5_7.mat', 'res_13_15.mat', 'res_133_171.mat'}; % ex. partie 2.4
-nom_figure = 'fig_memoire';            % nom du PDF créé (sans extension)
+fichiers   = {'res_5_7.mat','res_1_5_7.mat','res_13_15.mat','res_1_13_15.mat'};
+nom_figure = 'fig_recursif';
 
 %% Courbe théorique non codée, sur toute la plage
 EbN0dB_th = -2:0.1:10;                              % Eb/N0 en dB, pas fin pour une courbe lisse
@@ -43,7 +43,7 @@ for i = 1:length(fichiers)
 end
 
 %% Mise en forme
-ylim([1e-6 1])
+ylim([1e-7 1])
 xlim([-2 10])
 grid on
 xlabel('$\frac{E_b}{N_0}$ en dB', 'Interpreter', 'latex', 'FontSize', 14)
