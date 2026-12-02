@@ -7,7 +7,8 @@ clc
 % l'autre (pratique pour laisser tourner la nuit).
 % Codes possibles : 'non code', '(2,3)', '(5,7)', '(13,15)', '(133,171)',
 %                   '(1,5/7)', '(1,13/15)'
-codes_a_simuler = {'non code','(2,3)','(5,7)','(13,15)','(133,171)','(1,5/7)','(1,13/15)'};for iCode = 1:length(codes_a_simuler)
+codes_a_simuler = {'non code','(2,3)','(5,7)','(13,15)','(133,171)','(1,5/7)','(1,13/15)'};
+for iCode = 1:length(codes_a_simuler)
 nom_code = codes_a_simuler{iCode};      % nom du code simulé dans ce tour
 
 %% Paramètres
@@ -21,7 +22,8 @@ switch nom_code                         % treillis correspondant au code choisi
     case '(13,15)',   trellis = poly2trellis(4, [13 15]);       % m = 3
     case '(133,171)', trellis = poly2trellis(7, [133 171]);     % m = 6
     case '(1,5/7)',   trellis = poly2trellis(3, [7 5], 7);      % m = 2, récursif
-    case '(1,13/15)', trellis = poly2trellis(4, [15 13], 15);   % m = 3, récursif    otherwise, error('Code inconnu : %s', nom_code);
+    case '(1,13/15)', trellis = poly2trellis(4, [15 13], 15);   % m = 3, récursif
+    otherwise, error('Code inconnu : %s', nom_code);
 end
 
 if isempty(trellis)                     % cas non codé
